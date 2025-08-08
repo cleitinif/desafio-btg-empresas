@@ -1,0 +1,108 @@
+openapi: '3.0.4'
+info:
+  title: 'OTP Service'
+  version: '1.0.0'
+  description: 'Serviço para gerenciamento de tokens OTP'
+tags:
+  - name: OTP
+paths:
+  /otp:
+    post:
+      tags:
+        - OTP
+      summary: 'Cria um novo token OTP'
+      description: 'Este endpoint é responsável por criar um novo token para um usuário. Caso o usuário já tenha um token, será criado um novo'
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CreateOtp'
+      responses:
+        '201':
+          description: 'OTP criado com sucesso'
+        '422':
+          description: 'Erro de validação'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '500':
+          description: 'Erro interno'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+  /otp/validate:
+    post:
+      tags:
+        - OTP
+      summary: 'Valida um token OTP'
+      description: 'Este endpoint é responsável por validar um token de um usuário'
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ValidateOtp'
+      responses:
+        '200':
+          description: 'Token OTP válido'
+        '400':
+          description: 'Erro ao validar OTP'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '404':
+          description: 'Usuário não encontrado'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '422':
+          description: 'Erro de validação'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '500':
+          description: 'Erro interno'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+              example:
+                error: 'internal_server_error'
+                message: 'Erro interno do servidor'
+components:
+  schemas:
+    Error:
+      type: object
+      properties:
+        error:
+          type: string
+        message:
+          type: string
+        data:
+          type: array
+          items:
+            type: object
+            properties:
+              field:
+                type: string
+              message:
+                type: string
+      required: [error, message]
+    CreateOtp:
+      type: object
+      properties:
+        user_id:
+          type: string
+      required: [user_id]
+    ValidateOtp:
+      type: object
+      properties:
+        user_id:
+          type: string
+        token:
+          type: string
+      required: [user_id, token]
