@@ -1,6 +1,7 @@
-import crypto from 'crypto';
+import { otpConfig } from "../config";
+import crypto from "crypto";
 
-export abstract class Otp {
+export abstract class OTP {
   readonly owner_id: string;
   moving_factor: number;
 
@@ -16,7 +17,7 @@ export abstract class Otp {
    * @returns string - The generated OTP code.
    */
   protected generateCode(): string {
-    const size = parseInt(process.env.OTP_SIZE || '6', 10);
+    const size = otpConfig().otp.size;
 
     const bigIntCounter = BigInt(this.moving_factor);
     const movingFactorBuffer = Buffer.alloc(8);
@@ -44,7 +45,7 @@ export abstract class Otp {
     }
 
     return crypto.createHash('sha1')
-      .update(process.env.OTP_SECRET! + this.owner_id)
+      .update(otpConfig().otp.secret + this.owner_id)
       .digest('hex');
   }
 }
