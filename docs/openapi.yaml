@@ -1,7 +1,7 @@
 openapi: '3.0.4'
 info:
   title: 'OTP Service'
-  version: '1.0.0'
+  version: '1.0.1'
   description: 'Serviço para gerenciamento de tokens OTP'
 tags:
   - name: OTP
@@ -20,18 +20,38 @@ paths:
       responses:
         '201':
           description: 'OTP criado com sucesso'
+        '403':
+          description: 'Forbidden'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+              examples:
+                userTemporarilySuspended:
+                  value:
+                    error: 'user_temporarily_suspended'
+                    message: 'Usuário bloqueado temporariamente devido a múltiplos erros de validação'
         '422':
           description: 'Erro de validação'
           content:
             application/json:
               schema:
                 $ref: '#/components/schemas/Error'
+              example:
+                error: 'validation_error'
+                message: 'Erro de validação'
+                data:
+                  - field: 'user_id'
+                    message: 'ID inválido'
         '500':
           description: 'Erro interno'
           content:
             application/json:
               schema:
                 $ref: '#/components/schemas/Error'
+              example:
+                error: 'internal_server_error'
+                message: 'Erro interno do servidor'
   /otp/validate:
     post:
       tags:
@@ -52,18 +72,53 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/Error'
+              examples:
+                invalidCode:
+                  value:
+                    error: 'invalid_code'
+                    message: 'Código inválido'
+                otpAlreadyValidated:
+                  value:
+                    error: 'otp_already_validated'
+                    message: 'OTP já validado'
+                expiredCode:
+                  value:
+                    error: 'expired_code'
+                    message: 'Código expirado'
+        '403':
+          description: 'Usuário bloqueado temporariamente'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+              examples:
+                userTemporarilySuspended:
+                  value:
+                    error: 'user_temporarily_suspended'
+                    message: 'Usuário bloqueado temporariamente devido a múltiplos erros de validação'
         '404':
           description: 'Usuário não encontrado'
           content:
             application/json:
               schema:
                 $ref: '#/components/schemas/Error'
+              example:
+                error: 'user_not_found'
+                message: 'Usuário não encontrado'
         '422':
           description: 'Erro de validação'
           content:
             application/json:
               schema:
                 $ref: '#/components/schemas/Error'
+              example:
+                error: 'validation_error'
+                message: 'Erro de validação'
+                data:
+                  - field: 'user_id'
+                    message: 'ID inválido'
+                  - field: 'token'
+                    message: 'Token inválido'
         '500':
           description: 'Erro interno'
           content:
