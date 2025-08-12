@@ -1,0 +1,21 @@
+services:
+  localstack:
+    container_name: "${LOCALSTACK_DOCKER_NAME:-localstack-main}"
+    image: localstack/localstack:4.7
+    ports:
+      - "127.0.0.1:4566:4566"            # LocalStack Gateway
+      - "127.0.0.1:4510-4559:4510-4559"  # external services port range
+    # TODO: Check if without SELinux this works
+    security_opt:
+      - "label=disable"
+    environment:
+    # TODO: Test if this works without this settings, but with podman sock volume mapping
+      - DOCKER_HOST=unix:///var/run/podman.sock
+      - DOCKER_CMD=podman
+      - DOCKER_SOCK=/var/run/podman.sock
+      
+      - DEBUG=${DEBUG:-0}
+      - SERVICES=${SERVICES:-s3,iam,sts,lambda,apigateway,dynamodb}
+    volumes:
+      - "${LOCALSTACK_VOLUME_DIR:-./.localstack}:/var/lib/localstack:z"
+      - "/run/user/1000/podman/podman.sock:/var/run/podman.sock:z"
