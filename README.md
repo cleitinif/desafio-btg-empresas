@@ -200,7 +200,7 @@ architecture-beta
 
 Pensando em uma futura evolução, melhorando a resiliência e tolerância a erros, esta seria uma v2:
 
-```
+```mermaid
 architecture-beta
     group aws(cloud)[AWS]
 
