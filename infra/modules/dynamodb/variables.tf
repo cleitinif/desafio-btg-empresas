@@ -47,8 +47,11 @@ variable "ttl" {
   description = "Time to live configuration for the DynamoDB table"
   type = object({
     enabled         = bool
-    attribute_name  = string
+    attribute_name  = optional(string)
   })
+  default = {
+    enabled        = false
+  }
 }
 
 variable "tags" {

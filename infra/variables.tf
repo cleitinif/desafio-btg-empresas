@@ -66,28 +66,6 @@ variable "dynamodb_tags" {
   default     = {}
 }
 
-variable "iam_role_name" {
-  description = "Name of the IAM role"
-  type        = string
-}
-
-variable "iam_role_tags" {
-  description = "Tags for the IAM role"
-  type        = map(string)
-  default     = {}
-}
-
-variable "iam_user_name" {
-  description = "Name of the IAM user"
-  type        = string
-}
-
-variable "iam_user_tags" {
-  description = "Tags for the IAM user"
-  type        = map(string)
-  default     = {}
-}
-
 variable "environment" {
   description = "Environment for the resources"
   validation {

@@ -17,8 +17,8 @@ resource "aws_dynamodb_table" "this" {
   range_key = var.range_key
 
   ttl {
-    enabled = var.ttl.enabled
-    attribute_name = var.ttl.attribute_name
+    enabled = try(var.ttl.enabled, false)
+    attribute_name = try(var.ttl.attribute_name, "ttl")
   }
 
   tags = var.tags

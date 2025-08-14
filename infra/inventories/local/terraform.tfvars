@@ -17,13 +17,6 @@ dynamodb_attributes = [
 dynamodb_hash_key = "hash_key"
 ###################################
 
-###### IAM configuration ######
-iam_role_name = "otp_service"
-
-iam_user_name = "localstack"
-
-###############################
-
 ##### General configuration #####
 environment = "local"
 tags = {
