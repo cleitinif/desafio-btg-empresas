@@ -1,12 +1,36 @@
 # Desafio BTG
 
-## Descrição
+## Requisitos
+
+- Terraform 1.12.0
+- Docker
+- Nodejs 24.4
 
 ## Rodando o projeto
 
-- [ ] Terraform 1.12.0
-- [ ] Docker
-- [ ] Nodejs 24.4
+Primeiro, inicie o container contendo o localstack
+
+```bash
+docker-compose up -d
+```
+
+Para realizar os testes localmente, foi criado o arquivo `infra/localstack_providers_override.tf`, apontando para o container criado no passo anterior. Agora basta criar os recursos com o comando:
+
+```bash
+cd ./infra && terraform apply -var-file=./inventories/local/terraform.tfvars -auto-approve
+```
+
+Execute os testes de integração para garantir a conexão com o DynamoDB:
+
+```bash
+cd .. && pnpm run test:integration
+```
+
+Após isso, basta iniciar a aplicação:
+
+```bash
+pnpm run start
+```
 
 ## Premissas
 
@@ -19,7 +43,7 @@ Por ser um desafio técnico e não ter tido um refinamento técnico ou uma entre
 | O OTP deve estar associado a uma entidade no banco de dados (conta, usuário, etc)   | Dado que o OTP é utilizado para autenticação, será criado uma entidade mínima no banco de dados, apenas com um identificador para ser relacionado com o token.                                                                                                                                                                                                                                                                                               |
 | Lidar com tentativas excessivas ao validar o token, bloqueando o usuário em questão | Visando evitar ataques de força bruta, o sistema deve identificar erros consecutivos na validação de um token e realizar o bloqueio temporário do usuário, evitando que o mesmo gere e valide novos tokens. O ideal seria um rate limit por owner do token e por cliente da API (outra API, podendo ser identificada por um token por exemplo, ou um usuário identificado pelo IP. Este rate limit poderia ser configurado através do AWS API Gateway e WAF) |
 | Expirar o token após o uso                                                          | O sistema deve evitar reutilização de tokens                                                                                                                                                                                                                                                                                                                                                                                                                 |
-| Permitir que o token tenha um tempo de expiração configurável                       | O sistema deve inutilizar um token automaticamente de acordo com a configuração de TTL                                                                                                                                                                                                                                                                                                                                                                       |
+| Permitir que o token tenha um tempo de expiração configurável                       | O sistema deve definir a data de expiração de um token e não validar caso já esteja expirado                                                                                                                                                                                                                                                                                                                                                                 |
 
 ## Estratégia de geração de código OTP
 
@@ -37,7 +61,7 @@ Esta opção traz simplicidade e customização no algoritmo.
 
 Outra possibilidade seria seguir a proposta da [RFC 4226](https://datatracker.ietf.org/doc/html/rfc4226). Com isso, seria seguido um padrão já conhecido e implementado pelo mercado, possibilitando a extensão da [RFC 6238](https://datatracker.ietf.org/doc/html/rfc6238) para utilizar o TOTP. Também por não ser necessário a implementação de um software/hardware do lado do cliente, não seria necessário implementar features relacionadas a isso, já que o envio poderá ser feito via email ou sms.
 
-Esta opção traz padronização, extensibilidade para implementar TOTP no futuro e se apoia em RFCs.
+Esta opção traz padronização, extensibilidade (permitindo implementar TOTP no futuro) e se apoia em RFCs.
 
 ## Diagramas
 
@@ -197,10 +221,26 @@ architecture-beta
     lambda:B --> L:queue
     consumer:L -- R:queue
     consumer:R --> L:ses
-
-
 ```
 
 ## Evoluções
 
+### Adaptar uso do NestJS para Lambda
+
+Para o funcionamento correto e adequado em um ambiente Serverless, seria necessário algumas mudanças relacionadas a [configuração do NestJS](https://docs.nestjs.com/faq/serverless).
+
+### Implementar Amazon SES
+
+Devido a falta de prazo, não foi implementado a classe NotifyService. Seria interessante transformar a classe em uma interface, permitindo diferentes formas de notificar o usuário (email com diferentes providers, sms ou push notifications).
+
 ### Múltiplos tipos de OTP
+
+Eu projetei parte da aplicação para permitir a extensibilidade de OTP (não foi feito outro exemplo de classe OTP devido a falta de tempo). Isso possibilita o uso de TOTP e emitir diferentes códigos para diferentes níveis de acesso por exemplo.
+
+### Observabilidade
+
+Creio que vocês utilizam Datadog como plataforma de Observabilidade. De inicio, eu instrumentaria através da Layer de Lambda disponibilizado pelo próprio Datadog, e depois criaria métricas de negócio no código.
+
+### AWS
+
+Devido a falta de prazo, não consegui testar a criação da infraestrutura na AWS, assim como a implementação da Lambda.
