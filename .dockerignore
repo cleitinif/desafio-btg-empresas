@@ -1,0 +1,6 @@
+dist
+.localstack
+node_modules
+test
+infra
+docs
