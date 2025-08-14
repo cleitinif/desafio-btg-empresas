@@ -14,16 +14,31 @@ Primeiro, inicie o container contendo o localstack
 docker-compose up -d
 ```
 
+Instale as dependências
+
+```bash
+pnpm install
+```
+
+Copie o arquivo `.env.example` para `.env`
+
+```bash
+cp .env.example .env
+```
+
 Para realizar os testes localmente, foi criado o arquivo `infra/localstack_providers_override.tf`, apontando para o container criado no passo anterior. Agora basta criar os recursos com o comando:
 
 ```bash
-cd ./infra && terraform apply -var-file=./inventories/local/terraform.tfvars -auto-approve
+cd ./infra
+terraform init
+terraform apply -var-file=./inventories/local/terraform.tfvars -auto-approve
 ```
 
 Execute os testes de integração para garantir a conexão com o DynamoDB:
 
 ```bash
-cd .. && pnpm run test:integration
+cd ..
+pnpm run test:integration
 ```
 
 Após isso, basta iniciar a aplicação:
