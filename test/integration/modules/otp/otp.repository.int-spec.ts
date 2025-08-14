@@ -26,7 +26,7 @@ describe('integration/modules/otp/otp.repository', () => {
     const moduleBuilder = await Test.createTestingModule({
       imports: [ConfigModule.forRoot({
         load: [otpConfig],
-        envFilePath: ['.env.test'],
+        envFilePath: ['.env.test', '.env'],
       })],
       providers: [
         OtpRepository,
